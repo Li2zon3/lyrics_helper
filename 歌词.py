@@ -202,7 +202,7 @@ else:
                     'key': str(key),
                     'sign': sign
                 }
-                res = requests.get('http://api.fanyi.baidu.com/api/trans/vip/translate', params=params)
+                res = requests.get('https://api.fanyi.baidu.com/api/trans/vip/translate', params=params)
                 res.raise_for_status()
                 return res
 
