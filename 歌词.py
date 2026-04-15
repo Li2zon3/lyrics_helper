@@ -1,4 +1,5 @@
 import os
+import sys
 import re
 import hashlib
 import random
@@ -220,7 +221,8 @@ else:
                 content = parse_content(res.text)
                 print(content, file=file)
 
-            except:
+            except Exception as e:
+                print(f"Error fetching translation from Baidu: {e}", file=sys.stderr)
                 print('', file=file)
 
         print('', file=file)
