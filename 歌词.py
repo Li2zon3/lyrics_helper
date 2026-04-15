@@ -7,6 +7,12 @@ from bs4 import BeautifulSoup
 import requests
 from pygtrans import Translate
 
+def parse_content(json_str):
+    a_dic = json.loads(json_str)
+    trans_result = a_dic['trans_result']
+    dst = trans_result[0]['dst']
+    return dst
+
 print('短时间内请求太多次可能被封锁ip，请过一段时间采尝试，或者更换ip\nRequests too many times in a short period of time may be blocked, so please try after a while, or change the IP')
 newline = os.linesep
 path = input('请输入存储路径：(绝对路径)\n为了复用时避免重复输入，可注释掉本行，并将代码第150行path变量替换为您自己的存储路径\nPlease enter the storage path: (absolute path)\nTo avoid retyping when reusing, you can comment out this line and replace the path variable on line 150 of the code with your own storage path')
@@ -205,13 +211,6 @@ else:
                 res = requests.get('http://api.fanyi.baidu.com/api/trans/vip/translate', params=params)
                 res.raise_for_status()
                 return res
-
-
-            def parse_content(json_str):
-                a_dic = json.loads(json_str)
-                trans_result = a_dic['trans_result']
-                dst = trans_result[0]['dst']
-                return dst
 
 
             try:
