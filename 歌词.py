@@ -3,6 +3,7 @@ import re
 import hashlib
 import random
 import json
+import sys
 from bs4 import BeautifulSoup
 import requests
 from pygtrans import Translate
@@ -173,6 +174,33 @@ else:
             appid = input('输入百度翻译appid\nEnter the Baidu Translate appid')
             key = input('输入百度翻译key\nEnter the Baidu Translate key')
 
+    def generate_sign(appid, q, salt, key):
+        str1 = appid + q + salt + key
+        sign = hashlib.md5(str1.encode("utf-8")).hexdigest()
+        return sign
+
+    def get_res_from_baidu(query, appid, key):
+        salt = str(random.randint(1, 1000))
+        sign = generate_sign(str(appid), query, salt, str(key))
+        params = {
+            'q': query,
+            'from': 'auto',
+            'to': 'zh', # if you want to translate lyrics into English instead of Chinese, change 'zh' here to 'en'
+            'appid': int(appid),  # 此处'appid'是整数类型，不是字符串类型！！！
+            'salt': salt,
+            'key': str(key),
+            'sign': sign
+        }
+        res = requests.get('http://api.fanyi.baidu.com/api/trans/vip/translate', params=params)
+        res.raise_for_status()
+        return res
+
+    def parse_content(json_str):
+        a_dic = json.loads(json_str)
+        trans_result = a_dic['trans_result']
+        dst = trans_result[0]['dst']
+        return dst
+
     for i in range(len(text1)):
         print(text1[i], file=file)
         if text2:
@@ -183,44 +211,14 @@ else:
             print(text4, file=file)
 
         if '1' in n:
-            def generate_sign(appid, q, salt, key):
-                str1 = appid + q + salt + key
-                sign = hashlib.md5(str1.encode("utf-8")).hexdigest()
-                return sign
-
-
-            def get_res_from_baidu():
-                salt = str(random.randint(1, 1000))
-                QUERY = text1[i]
-                sign = generate_sign(str(appid), QUERY, salt, str(key))
-                params = {
-                    'q': QUERY,
-                    'from': 'auto',
-                    'to': 'zh', # if you want to translate lyrics into English instead of Chinese, change 'zh' here to 'en'
-                    'appid': int(appid),  # 此处'appid'是整数类型，不是字符串类型！！！
-                    'salt': salt,
-                    'key': str(key),
-                    'sign': sign
-                }
-                res = requests.get('http://api.fanyi.baidu.com/api/trans/vip/translate', params=params)
-                res.raise_for_status()
-                return res
-
-
-            def parse_content(json_str):
-                a_dic = json.loads(json_str)
-                trans_result = a_dic['trans_result']
-                dst = trans_result[0]['dst']
-                return dst
-
-
             try:
                 # time.sleep(1) 如果百度翻译非高级用户，每次请求须间隔1秒
-                res = get_res_from_baidu()
+                res = get_res_from_baidu(text1[i], appid, key)
                 content = parse_content(res.text)
                 print(content, file=file)
 
-            except:
+            except Exception as e:
+                print(f'Error fetching translation: {e}', file=sys.stderr)
                 print('', file=file)
 
         print('', file=file)
