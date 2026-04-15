@@ -27,10 +27,15 @@ if lyric == '1':
     names = soup.find_all('h3', class_='t')
     # summaries = soup.find_all('div', class_='c-abstract')
     dic = {}
+
+    # Pre-compile regex patterns outside the loop for performance
+    pattern_findall = re.compile(r'blank">.+')
+    pattern_sub = re.compile(r'</a></h3>|blank">|<em>|</em>|<!--s-text-->|<!--/s-text-->')
+
     for name in names:
         # f'{titles.index(title)}.{title}'
-        t = re.compile(r'blank">.+').findall(str(name))
-        t1 = re.sub(r'</a></h3>|blank">|<em>|</em>|<!--s-text-->|<!--/s-text-->', '', t[0])
+        t = pattern_findall.findall(str(name))
+        t1 = pattern_sub.sub('', t[0])
         print(f'{names.index(name) + 1}.{t1}')
         dic[f'{names.index(name) + 1}'] = t1
         print(f"url={name.a['href']}")
