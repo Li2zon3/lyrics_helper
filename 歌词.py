@@ -25,16 +25,13 @@ if lyric == '1':
     response = requests.get(url=url, params=params, headers=headers)
     soup = BeautifulSoup(response.text, 'html.parser')
     names = soup.find_all('h3', class_='t')
-    # summaries = soup.find_all('div', class_='c-abstract')
     dic = {}
     for name in names:
-        # f'{titles.index(title)}.{title}'
         t = re.compile(r'blank">.+').findall(str(name))
         t1 = re.sub(r'</a></h3>|blank">|<em>|</em>|<!--s-text-->|<!--/s-text-->', '', t[0])
         print(f'{names.index(name) + 1}.{t1}')
         dic[f'{names.index(name) + 1}'] = t1
         print(f"url={name.a['href']}")
-        # print(f'简介：{summaries[titles.index(title)]}')
         print('')
     urls = [name.a['href'] for name in names]
 
