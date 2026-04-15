@@ -173,6 +173,56 @@ else:
             appid = input('输入百度翻译appid\nEnter the Baidu Translate appid')
             key = input('输入百度翻译key\nEnter the Baidu Translate key')
 
+    # Batch translation for Baidu to optimize N+1 calls
+    baidu_translated = []
+    if '1' in n:
+        def generate_sign(appid, q, salt, key):
+            str1 = appid + q + salt + key
+            sign = hashlib.md5(str1.encode("utf-8")).hexdigest()
+            return sign
+
+        def get_res_from_baidu(query):
+            salt = str(random.randint(1, 1000))
+            sign = generate_sign(str(appid), query, salt, str(key))
+            params = {
+                'q': query,
+                'from': 'auto',
+                'to': 'zh', # if you want to translate lyrics into English instead of Chinese, change 'zh' here to 'en'
+                'appid': int(appid),
+                'salt': salt,
+                'key': str(key),
+                'sign': sign
+            }
+            res = requests.get('http://api.fanyi.baidu.com/api/trans/vip/translate', params=params)
+            res.raise_for_status()
+            return res
+
+        def parse_content(json_str):
+            a_dic = json.loads(json_str)
+            trans_result = a_dic.get('trans_result', [])
+            return [item.get('dst', '') for item in trans_result]
+
+        non_empty_lines = [line for line in text1 if line.strip()]
+        if non_empty_lines:
+            query = '\n'.join(non_empty_lines)
+            try:
+                res = get_res_from_baidu(query)
+                translated_non_empty = parse_content(res.text)
+            except Exception as e:
+                import sys
+                print(f"Baidu translation failed: {e}", file=sys.stderr)
+                translated_non_empty = []
+        else:
+            translated_non_empty = []
+
+        idx = 0
+        for line in text1:
+            if line.strip() and idx < len(translated_non_empty):
+                baidu_translated.append(translated_non_empty[idx])
+                idx += 1
+            else:
+                baidu_translated.append('')
+
     for i in range(len(text1)):
         print(text1[i], file=file)
         if text2:
@@ -183,44 +233,15 @@ else:
             print(text4, file=file)
 
         if '1' in n:
-            def generate_sign(appid, q, salt, key):
-                str1 = appid + q + salt + key
-                sign = hashlib.md5(str1.encode("utf-8")).hexdigest()
-                return sign
-
-
-            def get_res_from_baidu():
-                salt = str(random.randint(1, 1000))
-                QUERY = text1[i]
-                sign = generate_sign(str(appid), QUERY, salt, str(key))
-                params = {
-                    'q': QUERY,
-                    'from': 'auto',
-                    'to': 'zh', # if you want to translate lyrics into English instead of Chinese, change 'zh' here to 'en'
-                    'appid': int(appid),  # 此处'appid'是整数类型，不是字符串类型！！！
-                    'salt': salt,
-                    'key': str(key),
-                    'sign': sign
-                }
-                res = requests.get('http://api.fanyi.baidu.com/api/trans/vip/translate', params=params)
-                res.raise_for_status()
-                return res
-
-
-            def parse_content(json_str):
-                a_dic = json.loads(json_str)
-                trans_result = a_dic['trans_result']
-                dst = trans_result[0]['dst']
-                return dst
-
-
             try:
-                # time.sleep(1) 如果百度翻译非高级用户，每次请求须间隔1秒
-                res = get_res_from_baidu()
-                content = parse_content(res.text)
-                print(content, file=file)
-
-            except:
+                content = baidu_translated[i] if i < len(baidu_translated) else ''
+                if content:
+                    print(content, file=file)
+                else:
+                    print('', file=file)
+            except Exception as e:
+                import sys
+                print(e, file=sys.stderr)
                 print('', file=file)
 
         print('', file=file)
