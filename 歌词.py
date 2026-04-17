@@ -7,6 +7,10 @@ from bs4 import BeautifulSoup
 import requests
 from pygtrans import Translate
 
+DEFAULT_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36',
+}
+
 print('短时间内请求太多次可能被封锁ip，请过一段时间采尝试，或者更换ip\nRequests too many times in a short period of time may be blocked, so please try after a while, or change the IP')
 newline = os.linesep
 path = input('请输入存储路径：(绝对路径)\n为了复用时避免重复输入，可注释掉本行，并将代码第150行path变量替换为您自己的存储路径\nPlease enter the storage path: (absolute path)\nTo avoid retyping when reusing, you can comment out this line and replace the path variable on line 150 of the code with your own storage path')
@@ -18,9 +22,7 @@ if lyric == '1':
         "wd": title
     }
 
-    headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36',
-    }
+    headers = DEFAULT_HEADERS.copy()
 
     response = requests.get(url=url, params=params, headers=headers)
     soup = BeautifulSoup(response.text, 'html.parser')
@@ -75,9 +77,7 @@ if lyric == '1':
 
 elif lyric == '2':
     url = f"http://google.com/search?q={title}"
-    headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36',
-    }
+    headers = DEFAULT_HEADERS.copy()
     response = requests.get(url=url, headers=headers)
     soup = BeautifulSoup(response.text, 'html.parser')
     results = []
@@ -118,7 +118,7 @@ elif lyric == '3':
         "q": title
     }
     headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/103.0.0.0 Safari/537.36',
+        **DEFAULT_HEADERS,
         'Accept': 'application/json',
         'Host': 'api.genius.com',
         'Authorization': f'Bearer {genius_api}'
