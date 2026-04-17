@@ -147,7 +147,13 @@ elif lyric == '3':
     print(final_lyric)
 
 text = str(input('请输入格式调整好的歌词：(若无，不必输入，直接按回车；使用已检索到的、格式调整好的[!]歌词则输入1)\nPlease enter the formatted lyrics: (If none, do not enter, press enter directly; if using the retrieved and formatted [!] lyrics, enter 1)'))
-file = open(f'{path}/{title}.txt', 'w')
+
+safe_path = os.path.abspath(path)
+safe_title = os.path.basename(title)
+full_file_path = os.path.join(safe_path, f'{safe_title}.txt')
+
+os.makedirs(safe_path, exist_ok=True)
+file = open(full_file_path, 'w')
 if text == '1':
     print(final_lyric, file=file)
     file.close()
