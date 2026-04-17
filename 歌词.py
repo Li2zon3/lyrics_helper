@@ -65,10 +65,8 @@ if lyric == '1':
         url_3 = f"http://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId={kuwo_id}"
         r = requests.get(url=url_3, headers=headers).json()
         lrc_list = r.get('data', {}).get('lrclist', [{1: '无歌词', 2: '0'}])
-        final_lyric = ''
         if lrc_list:
-            for l in lrc_list:
-                final_lyric += l['lineLyric'] + '\n'
+            final_lyric = '\n'.join([l['lineLyric'] for l in lrc_list]) + '\n'
             print(final_lyric)
         else:
             print('未检索到歌词，请尝试其他来源或自行获取歌词\nNo lyrics were retrieved, try a different source or get the lyrics yourself')
